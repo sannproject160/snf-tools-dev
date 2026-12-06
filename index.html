@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SNF Tools · Dev</title>
+<style>
+:root{
+  --bg:#0f1512;--sf:#171d1a;--sf2:#1f2623;--sf3:#2a322e;--pr:#6fd8b8;--onpr:#00382b;--pc:#1c4a3d;--onpc:#b2f1d9;
+  --am:#f2c166;--amc:#3a2e10;--tx:#dfe4e0;--mu:#a9b3ad;--ol:#46504a;--err:#ffb4ab;--errc:#4a1c1a;
+  --hbg:var(--bg);--ease:cubic-bezier(.2,0,0,1);--spring:cubic-bezier(.3,1.25,.4,1);color-scheme:dark
+}
+:root[data-theme=light]{
+  --bg:#f5fbf7;--sf:#e9efeb;--sf2:#dee4e0;--sf3:#d3dad5;--pr:#006b57;--onpr:#fff;--pc:#b2f1d9;--onpc:#002019;
+  --am:#7a5900;--amc:#ffdea3;--tx:#171d1a;--mu:#404944;--ol:#707974;--err:#ba1a1a;--errc:#ffdad6;color-scheme:light
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 32px);transition:background-color .4s var(--ease),color .3s var(--ease)}
+[hidden]{display:none!important}
+svg{width:20px;height:20px;fill:currentColor;flex:none}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;background:transparent;border:1px solid var(--ol);border-radius:12px;padding:12px 14px;outline:0;margin-top:8px;transition:border-color .2s var(--ease),box-shadow .2s var(--ease),background-color .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 22%,transparent)}
+select option{background:var(--bg);color:var(--tx)}
+textarea{min-height:96px;resize:vertical}
+label.l{display:block;font-size:12px;color:var(--mu);margin-top:14px;font-weight:500}
+.btn{position:relative;overflow:hidden;border:0;border-radius:20px;padding:10px 18px;font-weight:500;cursor:pointer;background:var(--sf3);color:var(--tx);display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .18s var(--ease),filter .2s,box-shadow .2s var(--ease),background-color .25s,opacity .2s}
+.btn:active{transform:scale(.96)}
+@media(hover:hover){.btn:hover{filter:brightness(1.12)}}
+.btn.pri{background:var(--pr);color:var(--onpr)}
+.btn.danger{background:var(--errc);color:var(--err)}
+.btn.sm{padding:6px 14px;font-size:13px;border-radius:16px}
+.btn:disabled{opacity:.5;pointer-events:none}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);animation:rp .6s var(--ease) forwards;pointer-events:none}
+@keyframes rp{to{transform:scale(1);opacity:0}}
+.mut{color:var(--mu)}.err{color:var(--err);min-height:20px;font-size:13px;margin:10px 0 0}
+.center{min-height:100vh;display:grid;place-items:center;padding:20px}
+.card{background:var(--sf);border-radius:22px;padding:16px;transition:background-color .3s,border-color .3s}
+.login{width:100%;max-width:380px;padding:30px 24px;text-align:center;animation:rise .7s var(--ease) both}
+.login .btn{width:100%;margin-top:14px;padding:13px}
+.login h1{font-size:22px;margin:14px 0 4px;font-weight:600}
+.logo{width:60px;height:60px;border-radius:18px;background:var(--pc);color:var(--onpc);display:grid;place-items:center;margin:0 auto;font-weight:700;letter-spacing:.5px;box-shadow:0 8px 24px color-mix(in srgb,var(--pr) 30%,transparent)}
+.corner{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:6}
+.ib{width:40px;height:40px;border-radius:50%;border:0;background:var(--sf3);color:var(--tx);display:grid;place-items:center;cursor:pointer;position:relative;overflow:hidden;transition:transform .2s var(--ease),background-color .25s}
+.ib:active{transform:scale(.9)}
+.ib svg{transition:transform .5s var(--spring)}
+@media(hover:hover){.ib:hover svg{transform:rotate(25deg) scale(1.1)}}
+header{position:sticky;top:0;z-index:5;background:var(--hbg);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 10px;transition:background-color .3s}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.mark{width:40px;height:40px;border-radius:13px;background:var(--pc);color:var(--onpc);display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:.4px;flex:none}
+header b{font-size:18px;font-weight:600}
+.tag{background:var(--amc);color:var(--am);font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;margin-left:6px;vertical-align:2px}
+header small{display:block;color:var(--mu);font-size:12px}
+.hr{display:flex;gap:8px;align-items:center}
+#tabs{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:4;background:var(--hbg);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;gap:8px;overflow-x:auto;padding:4px 16px 12px;scrollbar-width:none;scroll-behavior:smooth}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{position:relative;z-index:1;flex:none;border:1px solid var(--ol);background:none;border-radius:18px;padding:7px 16px;cursor:pointer;color:var(--tx);font-size:14px;font-weight:500;overflow:hidden;transition:color .3s var(--ease),border-color .3s var(--ease)}
+#tabs button.on{color:var(--onpc);border-color:transparent}
+#tabs .ind{position:absolute;left:0;top:4px;height:34px;width:0;border-radius:18px;background:var(--pc);z-index:0;pointer-events:none;transition:transform .42s var(--spring),width .3s var(--ease),height .3s}
+#tabs .ind.nt{transition:none}
+main{max-width:920px;margin:0 auto;padding:4px 16px}
+h2{font-size:18px;margin:6px 0 4px;font-weight:600}h3{font-size:15px;margin:0}
+.hero{display:flex;gap:16px;align-items:center;background:var(--pc);color:var(--onpc);border-radius:28px;padding:20px;margin-top:8px}
+.hero .hi{width:52px;height:52px;border-radius:16px;background:var(--pr);color:var(--onpr);display:grid;place-items:center;flex:none}
+.hero .hi svg{width:26px;height:26px}
+.hero h2{margin:0;font-size:18px}.hero p{margin:4px 0 0;font-size:13px;opacity:.85}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.stat{background:var(--sf);border-radius:20px;padding:16px;transition:transform .3s var(--ease),background-color .3s}
+.stat:nth-child(3n+2){background:var(--amc)}.stat:nth-child(3n+2) b{color:var(--am)}
+.stat b{display:block;font-size:28px;font-weight:500;color:var(--pr)}.stat small{color:var(--mu)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row>.btn,.row>.fix{flex:none}
+.item{background:var(--sf);border-radius:18px;padding:14px;margin-top:10px;transition:transform .3s var(--ease),box-shadow .3s var(--ease),background-color .3s}
+@media(hover:hover){.item:hover,.stat:hover{transform:translateY(-2px)}}
+.item .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.item .nm{font-weight:600;word-break:break-word}
+.item small,.meta{color:var(--mu);font-size:12.5px;display:block;word-break:break-word}
+.item .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.item .acts select{width:auto;margin:0;padding:6px 10px;border-radius:14px;font-size:13px}
+.badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;background:var(--sf3);color:var(--mu);white-space:nowrap}
+.badge.premium{background:var(--pc);color:var(--onpc)}.badge.vip{background:var(--amc);color:var(--am)}
+.pre{white-space:pre-wrap;word-break:break-word;margin:8px 0 0}
+.empty{text-align:center;color:var(--mu);background:var(--sf);border-radius:18px;padding:26px;margin-top:12px}
+.jrow{display:grid;grid-template-columns:1fr 1.6fr auto;gap:8px;align-items:center;animation:rise .35s var(--ease) both}
+.jrow input{margin-top:8px}
+.jrow .btn{margin-top:8px}
+@media(max-width:560px){.jrow{grid-template-columns:1fr auto}.jrow input:nth-child(2){grid-column:1/3;order:3}}
+.chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.chips button{border:1px solid var(--ol);background:none;border-radius:14px;padding:5px 14px;color:var(--tx);cursor:pointer;font-size:13px;transition:background-color .25s,color .25s,border-color .25s,transform .15s}
+.chips button:active{transform:scale(.95)}
+.chips button.on{background:var(--pc);color:var(--onpc);border-color:transparent}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translate(-50%,20px) scale(.97);background:#2f3033;color:#f1f0f4;padding:12px 18px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s var(--ease),transform .35s var(--spring);z-index:90;max-width:90vw}
+#toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.icrow{display:flex;gap:10px;align-items:center;margin-top:8px}
+.icprev{width:64px;height:64px;border-radius:16px;background:var(--sf3);border:1px dashed var(--ol);display:grid;place-items:center;overflow:hidden;flex:none;color:var(--mu);font-size:12px}
+.icprev img{width:100%;height:100%;object-fit:cover;display:block}
+.mhd{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.mic{width:48px;height:48px;border-radius:12px;object-fit:cover;flex:none;background:var(--pc);color:var(--onpc);display:grid;place-items:center;font-weight:700;font-size:18px}
+:root[data-style=neo] .icprev,:root[data-style=neo] .mic{border:2px solid #000}
+code{background:var(--sf3);padding:1px 6px;border-radius:6px;font-size:13px}
+
+/* animasi masuk (hanya saat ganti tab) */
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+.anim .item,.anim .stat,.anim .card,.anim .empty,.anim .hero{animation:rise .55s var(--ease) both;animation-delay:calc(var(--i,0)*40ms)}
+.anim h2{animation:rise .5s var(--ease) both}
+
+/* sheet tema */
+#scrim{position:fixed;inset:0;background:#0009;opacity:0;pointer-events:none;transition:opacity .3s var(--ease);z-index:60}
+#scrim.on{opacity:1;pointer-events:auto}
+#tsheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:86vh;overflow-y:auto;background:var(--bg);border-radius:28px 28px 0 0;padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateY(105%);transition:transform .45s var(--ease);z-index:61;box-shadow:0 -10px 40px #0006}
+#tsheet.on{transform:none}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--ol);margin:0 auto 12px;opacity:.6}
+.sh{display:flex;align-items:center;justify-content:space-between}
+.sh b{font-size:20px;font-weight:600}
+.sec{font-size:13px;font-weight:600;color:var(--mu);margin:20px 4px 6px}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden}
+.seg button{flex:1;height:38px;border:0;background:none;color:var(--tx);font-size:13px;font-weight:500;cursor:pointer;border-right:1px solid var(--ol);transition:background-color .3s var(--ease),color .3s}
+.seg button:last-child{border:0}
+.seg button.on{background:var(--pc);color:var(--onpc)}
+.stylegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stylegrid .btn{height:46px;border-radius:14px}
+.stylegrid .btn.on{background:var(--pr);color:var(--onpr)}
+.gpick{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease),opacity .3s;opacity:0}
+.gpick>div{overflow:hidden}
+.gpick.on{grid-template-rows:1fr;opacity:1}
+.gpick .row{margin-top:10px}
+.gpick label{font-size:13px;color:var(--mu);flex:1}
+.gpick input[type=color]{width:56px;height:36px;padding:0;margin:0;border:2px solid var(--ol);border-radius:10px;background:none;cursor:pointer;flex:none}
+.gpre{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.gpre button{width:40px;height:40px;border-radius:50%;border:2px solid var(--ol);cursor:pointer;transition:transform .25s var(--spring)}
+.gpre button:active{transform:scale(.88)}
+@media(hover:hover){.gpre button:hover{transform:scale(1.1)}}
+.gprev{height:44px;border-radius:12px;margin:12px 0 4px;border:1px solid var(--ol)}
+.note{font-size:12px;color:var(--mu);margin:8px 4px 0}
+
+/* opening */
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);transition:opacity .7s var(--ease),transform .7s var(--ease),visibility .7s;cursor:pointer}
+#splash.out{opacity:0;transform:scale(1.06);visibility:hidden;pointer-events:none}
+.sp-in{text-align:center;position:relative}
+.sp-glow{position:absolute;left:50%;top:44px;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--pr) 38%,transparent),transparent 65%);animation:glow 2.4s var(--ease) infinite alternate}
+@keyframes glow{from{transform:scale(.8);opacity:.6}to{transform:scale(1.15);opacity:1}}
+.sp-ring{position:absolute;left:50%;top:44px;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:2px solid var(--pr);opacity:0;animation:ring 1.8s .35s var(--ease) infinite}
+@keyframes ring{0%{transform:scale(.7);opacity:.7}100%{transform:scale(1.6);opacity:0}}
+.sp-logo{width:88px;height:88px;border-radius:28px;font-size:24px;position:relative;animation:pop .9s var(--spring) both}
+@keyframes pop{from{opacity:0;transform:scale(.4) rotate(-14deg)}to{opacity:1;transform:none}}
+.sp-in h1{font-size:28px;font-weight:700;margin:22px 0 0;letter-spacing:.3px;animation:rise .7s .35s var(--ease) both}
+.sp-sub{color:var(--mu);font-size:14px;margin:6px 0 0;animation:rise .7s .5s var(--ease) both}
+.sp-bar{width:160px;height:4px;border-radius:2px;background:var(--sf3);margin:28px auto 0;overflow:hidden;animation:rise .6s .6s var(--ease) both}
+.sp-bar i{display:block;height:100%;width:100%;background:var(--pr);border-radius:2px;transform:scaleX(0);transform-origin:left;animation:fill 1.5s .7s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes fill{to{transform:scaleX(1)}}
+
+/* ===== GRADIENT + GLASS ===== */
+:root[data-style=gradient] body,:root[data-style=glass] body{background:var(--bgimg);background-attachment:fixed}
+:root[data-style=gradient] #splash,:root[data-style=glass] #splash{background:var(--bgimg)}
+:root[data-style=glass]{
+  --bgimg:radial-gradient(circle at 15% 10%,#7c3aed 0,transparent 45%),radial-gradient(circle at 85% 30%,#ec4899 0,transparent 40%),radial-gradient(circle at 30% 90%,#06b6d4 0,transparent 45%),#1e1b4b;
+  --bg:#2d2766;--sf:rgba(255,255,255,.14);--sf2:rgba(255,255,255,.1);--sf3:rgba(255,255,255,.22);--hbg:rgba(45,39,102,.5);
+  --pr:#fff;--onpr:#1e1b4b;--pc:rgba(255,255,255,.2);--onpc:#fff;--am:#ffe29a;--amc:rgba(255,226,154,.18);
+  --tx:#fff;--mu:rgba(255,255,255,.78);--ol:rgba(255,255,255,.45);--err:#ffb4ab;--errc:rgba(255,80,80,.28);color-scheme:dark}
+:root[data-style=glass] .card,:root[data-style=glass] .stat,:root[data-style=glass] .item,:root[data-style=glass] .empty,:root[data-style=glass] .hero{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.28);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+:root[data-style=glass] #tsheet{background:rgba(45,39,102,.82);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.25)}
+:root[data-style=glass] .btn.pri,:root[data-style=glass] .hero .hi{box-shadow:0 4px 14px rgba(0,0,0,.25)}
+:root[data-style=gradient] #tsheet{background:var(--bg)}
+
+/* ===== NEOBRUTALISM ===== */
+:root[data-style=neo]{
+  --bg:#fff7d6;--sf:#fff;--sf2:#fff7d6;--sf3:#ffe066;--hbg:#fff7d6;--pr:#ff6b9d;--onpr:#000;--pc:#a5f3fc;--onpc:#000;
+  --am:#000;--amc:#ffd166;--tx:#000;--mu:#333;--ol:#000;--err:#b00020;--errc:#ffd6d6;color-scheme:light}
+:root[data-style=neo] .card,:root[data-style=neo] .stat,:root[data-style=neo] .item,:root[data-style=neo] .empty,:root[data-style=neo] .hero,
+:root[data-style=neo] .btn,:root[data-style=neo] .ib,:root[data-style=neo] .badge,:root[data-style=neo] .mark,:root[data-style=neo] .logo,:root[data-style=neo] code,
+:root[data-style=neo] input,:root[data-style=neo] select,:root[data-style=neo] textarea,:root[data-style=neo] .seg,:root[data-style=neo] .hero .hi{border:2px solid #000}
+:root[data-style=neo] .card,:root[data-style=neo] .stat,:root[data-style=neo] .item,:root[data-style=neo] .hero,:root[data-style=neo] .btn,:root[data-style=neo] .ib,:root[data-style=neo] .empty,:root[data-style=neo] .seg{box-shadow:4px 4px 0 #000}
+:root[data-style=neo] .card,:root[data-style=neo] .stat,:root[data-style=neo] .item,:root[data-style=neo] .hero,:root[data-style=neo] .empty{border-radius:12px}
+:root[data-style=neo] .btn,:root[data-style=neo] .ib,:root[data-style=neo] .seg,:root[data-style=neo] input,:root[data-style=neo] select,:root[data-style=neo] textarea{border-radius:10px}
+:root[data-style=neo] .btn:active,:root[data-style=neo] .ib:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+:root[data-style=neo] .stat:nth-child(3n+2){background:#ffd166}
+:root[data-style=neo] h2,:root[data-style=neo] header b,:root[data-style=neo] .hero h2,:root[data-style=neo] .sh b{font-weight:800}
+:root[data-style=neo] header,:root[data-style=neo] #tabs{-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-style=neo] header{border-bottom:2px solid #000}
+:root[data-style=neo] #tabs button{border:2px solid #000;border-radius:10px;background:#fff;box-shadow:2px 2px 0 #000}
+:root[data-style=neo] #tabs button.on{background:transparent;box-shadow:none}
+:root[data-style=neo] #tabs .ind{background:#ff6b9d;border:2px solid #000;border-radius:10px;box-shadow:2px 2px 0 #000}
+:root[data-style=neo] .chips button{border:2px solid #000;border-radius:10px;background:#fff}
+:root[data-style=neo] .chips button.on,:root[data-style=neo] .seg button.on,:root[data-style=neo] .stylegrid .btn.on{background:#ff6b9d;color:#000}
+:root[data-style=neo] .seg button{border-right:2px solid #000}:root[data-style=neo] .seg button:last-child{border:0}
+:root[data-style=neo] #toast{border:2px solid #000;box-shadow:4px 4px 0 #000;background:#000}
+:root[data-style=neo] input:focus,:root[data-style=neo] select:focus,:root[data-style=neo] textarea:focus{box-shadow:3px 3px 0 #000;border-color:#000}
+:root[data-style=neo] #tsheet{border-top:2px solid #000;box-shadow:0 -4px 0 #000;border-radius:20px 20px 0 0}
+:root[data-style=neo] .sp-bar{border:2px solid #000;background:#fff}:root[data-style=neo] .sp-bar i{background:#000}
+:root[data-style=neo] .sp-glow{display:none}
+:root[data-style=neo] .grab{background:#000}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="sp-in">
+    <div class="sp-glow"></div><div class="sp-ring"></div>
+    <div class="logo sp-logo">SNF</div>
+    <h1>SNF Tools <span class="tag">DEV</span></h1>
+    <p class="sp-sub">Panel admin</p>
+    <div class="sp-bar"><i></i></div>
+  </div>
+</div>
+
+<div id="login" class="center">
+  <button class="ib corner" id="tbtn2" aria-label="Tema"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8M6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3"/></svg></button>
+  <div class="card login">
+    <div class="logo">SNF</div>
+    <h1>SNF Tools · Dev</h1>
+    <p class="mut" id="lsub" style="margin:0 0 18px">Masuk sebagai admin</p>
+    <div id="lform">
+      <input id="le" type="email" placeholder="Email admin" autocomplete="username">
+      <input id="lp" type="password" placeholder="Password" autocomplete="current-password">
+      <button class="btn pri" id="lgo">Masuk</button>
+    </div>
+    <p class="err" id="lerr"></p>
+    <button class="btn" id="ldemo" hidden>Buka mode demo (data lokal)</button>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <div class="brand"><div class="mark">SNF</div><div><b>SNF Tools</b><span class="tag">DEV</span><small id="mode"></small></div></div>
+    <div class="hr">
+      <button class="ib" id="tbtn" aria-label="Tema"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8M6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3"/></svg></button>
+      <button class="btn sm" id="lout">Keluar</button>
+    </div>
+  </header>
+  <div id="tabs"></div>
+  <main id="view"></main>
+</div>
+
+<div id="scrim"></div>
+<div id="tsheet">
+  <div class="grab"></div>
+  <div class="sh"><b>Tampilan</b><button class="btn sm" id="tclose">Tutup</button></div>
+  <div class="sec">Tema</div>
+  <div class="seg" id="theme"><button data-v="auto">Otomatis</button><button data-v="dark">Gelap</button><button data-v="light">Terang</button></div>
+  <div class="sec">Gaya tampilan</div>
+  <div class="stylegrid" id="sty">
+    <button class="btn" data-s="normal">Normal</button>
+    <button class="btn" data-s="gradient">Gradient</button>
+    <button class="btn" data-s="neo">Neobrutalism</button>
+    <button class="btn" data-s="glass">Glassmorphism</button>
+  </div>
+  <p class="note">Gelap / terang hanya berlaku di gaya Normal.</p>
+  <div class="gpick" id="gpick"><div>
+    <div class="gpre" id="gpre"></div>
+    <div class="row"><label for="g1">Warna 1</label><input type="color" id="g1"></div>
+    <div class="row"><label for="g2">Warna 2</label><input type="color" id="g2"></div>
+    <div class="gprev" id="gprev"></div>
+  </div></div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* =====================================================================
+   PENGATURAN
+   Isi dengan config web dari Firebase Console (Project settings > Your apps > Web).
+   Pakai Realtime Database + Authentication (Email/Password).
+   Kalau null, halaman jalan di MODE DEMO (data disimpan lokal di browser ini).
+
+   Struktur data (Realtime Database):
+     admins/{uid}            : true                       <- daftarkan UID admin kamu di sini
+     users/{uid}             : {username,email,role,roleExpires,createdAt,via}   role = free | premium | vip; roleExpires = timestamp ms (null = permanen)
+     config/jailbreak        : {title,desc,note,items:[{name,url}]}
+     config/mods/{id}        : {name,version,url,note,addedAt}
+     codes/{KODE}            : {role,days,createdAt,usedBy}    role = premium | vip
+     reports/{id}            : {type,text,user,t}         type = Saran | Report ...
+
+   Rules: pakai isi file database_rules.json (jangan pakai contoh lama).
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyDpiHIAdO_eCN-YqHz1O_Up8rL9D4uI-oQ',      // Firebase Console > Project settings > Your apps
+  authDomain: 'snf-tools-d1b1b.firebaseapp.com',
+  databaseURL: 'https://snf-tools-d1b1b-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId: 'snf-tools-d1b1b',
+  appId: '1:598489389642:web:40d09be05ff9b024d024b3'         // contoh: 1:123456789:web:abc123
+};
+const FB_VER = '10.12.2';
+/* Login hanya pakai password. Isi ADMIN_EMAIL dengan email akun admin di Firebase Authentication,
+   lalu set password akun itu menjadi "ghaisan ahnaf" (Authentication > Users > ... > Reset password / daftar ulang).
+   Keamanan sungguhan tetap dari Firebase + rules, bukan dari file ini. */
+const ADMIN_EMAIL = 'sannproject160@gmail.com'; // email akun admin
+const PW_HASH = 'c52d7b6ed94fbd844affa4fce6e290d831918e9a2e5b34c3ef0c63d6ac01c723'; // SHA-256, dipakai di mode demo
+const sha256 = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tT; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 2400) };
+const fmt = t => t ? new Date(t).toLocaleString('id-ID', {day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '-';
+const toList = o => o ? Object.entries(o).map(([id, v]) => ({id, ...(v && typeof v === 'object' ? v : {})})) : [];
+const okUrl = u => /^https?:\/\/\S+$/i.test(u || '');
+const copy = t => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Disalin'), () => toast('Gagal menyalin'));
+const ROLES = [['free','Free'], ['premium','Premium'], ['vip','VIP']];
+const PLANS = [['free','Free'], ['premium:30','Premium 1 bulan'], ['premium:365','Premium 1 tahun'], ['vip:30','VIP 1 bulan'], ['vip:365','VIP 1 tahun']];
+const effRole = u => (u.roleExpires && u.roleExpires < Date.now()) ? 'free' : (u.role || 'free');
+const roleName = r => (ROLES.find(x => x[0] === r) || ROLES[0])[1];
+const store = {get:(k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set:(k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }};
+
+/* ---------- Tema & gaya ---------- */
+let cfg = Object.assign({theme:'auto', style:'normal', g1:'#0f766e', g2:'#6d28d9'}, store.get('snf_dev_cfg', {}));
+const GV = ['--bgimg','--bg','--hbg','--sf','--sf2','--sf3','--pr','--onpr','--pc','--onpc','--am','--amc','--tx','--mu','--ol','--err','--errc'];
+const hex2 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4) }); return .2126 * r + .7152 * g + .0722 * b };
+function applyGradient() {
+  const st = document.documentElement.style, c1 = hex2(cfg.g1), c2 = hex2(cfg.g2);
+  const mid = c1.map((v, i) => Math.round((v + c2[i]) / 2)), dark = (lum(c1) + lum(c2)) / 2 < .4, set = (k, v) => st.setProperty(k, v);
+  set('--bgimg', `linear-gradient(160deg,${cfg.g1},${cfg.g2})`);
+  set('--bg', `rgb(${mid.join(',')})`); set('--hbg', `rgba(${mid.join(',')},.55)`);
+  if (dark) {
+    set('--sf','rgba(255,255,255,.14)'); set('--sf2','rgba(255,255,255,.1)'); set('--sf3','rgba(255,255,255,.22)');
+    set('--pr','#fff'); set('--onpr','#111'); set('--pc','rgba(255,255,255,.2)'); set('--onpc','#fff');
+    set('--am','#ffe29a'); set('--amc','rgba(255,226,154,.18)'); set('--tx','#fff'); set('--mu','rgba(255,255,255,.78)');
+    set('--ol','rgba(255,255,255,.45)'); set('--err','#ffb4ab'); set('--errc','rgba(255,80,80,.28)');
+  } else {
+    set('--sf','rgba(255,255,255,.5)'); set('--sf2','rgba(255,255,255,.4)'); set('--sf3','rgba(255,255,255,.7)');
+    set('--pr','#111'); set('--onpr','#fff'); set('--pc','rgba(255,255,255,.6)'); set('--onpc','#111');
+    set('--am','#5c4400'); set('--amc','rgba(255,240,200,.8)'); set('--tx','#111'); set('--mu','rgba(0,0,0,.65)');
+    set('--ol','rgba(0,0,0,.4)'); set('--err','#b3261e'); set('--errc','rgba(255,214,210,.9)');
+  }
+  st.colorScheme = dark ? 'dark' : 'light';
+  $('#gprev').style.background = `linear-gradient(90deg,${cfg.g1},${cfg.g2})`;
+}
+const GPRE = [['#0f766e','#6d28d9'], ['#f43f5e','#f59e0b'], ['#2563eb','#06b6d4'], ['#16a34a','#a3e635'], ['#111827','#4b5563'], ['#fbbf24','#fb7185']];
+$('#gpre').innerHTML = GPRE.map((p, i) => `<button data-i="${i}" aria-label="Preset ${i + 1}" style="background:linear-gradient(135deg,${p[0]},${p[1]})"></button>`).join('');
+function applyTheme() {
+  const t = cfg.theme === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : cfg.theme, root = document.documentElement;
+  root.dataset.theme = t; root.dataset.style = cfg.style;
+  GV.forEach(k => root.style.removeProperty(k)); root.style.removeProperty('color-scheme');
+  if (cfg.style === 'gradient') applyGradient();
+  document.querySelectorAll('#theme button').forEach(b => b.classList.toggle('on', b.dataset.v === cfg.theme));
+  document.querySelectorAll('#sty button').forEach(b => b.classList.toggle('on', b.dataset.s === cfg.style));
+  $('#gpick').classList.toggle('on', cfg.style === 'gradient');
+  $('#g1').value = cfg.g1; $('#g2').value = cfg.g2;
+  requestAnimationFrame(() => moveInd(false));
+}
+const saveCfg = () => { store.set('snf_dev_cfg', cfg); applyTheme() };
+$('#theme').onclick = e => { const v = e.target.dataset.v; if (v) { cfg.theme = v; saveCfg() } };
+$('#sty').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { cfg.style = b.dataset.s; saveCfg() } };
+$('#gpre').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { const p = GPRE[+b.dataset.i]; cfg.g1 = p[0]; cfg.g2 = p[1]; saveCfg() } };
+['g1', 'g2'].forEach(k => $('#' + k).oninput = e => { cfg[k] = e.target.value; saveCfg() });
+matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => { if (cfg.theme === 'auto') applyTheme() });
+const openT = () => { $('#scrim').classList.add('on'); $('#tsheet').classList.add('on') };
+const closeT = () => { $('#scrim').classList.remove('on'); $('#tsheet').classList.remove('on') };
+$('#tbtn').onclick = $('#tbtn2').onclick = openT; $('#scrim').onclick = $('#tclose').onclick = closeT;
+document.addEventListener('keydown', e => e.key === 'Escape' && closeT());
+applyTheme();
+
+/* ripple */
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.btn,.ib,#tabs button,.chips button,.seg button'); if (!el) return;
+  const r = el.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2, d = document.createElement('span');
+  if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; el.style.overflow = 'hidden';
+  d.className = 'rip'; d.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
+  el.appendChild(d); setTimeout(() => d.remove(), 650);
+});
+
+/* opening */
+(function () {
+  const sp = $('#splash'); let done = false;
+  const close = () => { if (done) return; done = true; sp.classList.add('out'); setTimeout(() => sp.remove(), 800) };
+  sp.onclick = close; setTimeout(close, 2400);
+})();
+
+/* ---------- Database: Firebase atau demo lokal ---------- */
+function fbDB() {
+  const d = firebase.database();
+  return {
+    watch: (p, cb) => { const r = d.ref(p); const f = r.on('value', s => cb(s.val()), e => toast('Gagal baca ' + p + ' (' + e.code + ')')); return () => r.off('value', f) },
+    get: p => d.ref(p).once('value').then(s => s.val()),
+    set: (p, v) => d.ref(p).set(v),
+    update: (p, v) => d.ref(p).update(v),
+    remove: p => d.ref(p).remove(),
+    key: p => d.ref(p).push().key
+  };
+}
+function demoDB() {
+  const K = 'snf_dev_demo', now = Date.now(), day = 864e5;
+  const seed = () => ({
+    users: {
+      u1: {username:'budi', role:'free', createdAt: now - 9 * day, via:'pw'},
+      u2: {username:'sinta', role:'premium', createdAt: now - 4 * day, via:'pw'},
+      u3: {username:'Andi Pratama', email:'andi@example.com', role:'vip', createdAt: now - 1 * day, via:'google'}
+    },
+    config: {
+      jailbreak: {title:'Teks Jailbreak', desc:'Kumpulan preset teks & prompt per model AI', note:'', items:[{name:'Contoh model', url:'https://example.com/folder'}]},
+      mods: {m1: {name:'Contoh Aplikasi', version:'1.0', url:'https://example.com/app.apk', note:'Contoh data demo', addedAt: now - day}}
+    },
+    codes: {'PRM-DEMO12': {role:'premium', createdAt: now - day, usedBy:''}},
+    reports: {r1: {type:'Saran', text:'Tambahkan tema warna baru.', user:'budi', t: now - 3600e3}}
+  });
+  let data; try { data = JSON.parse(localStorage.getItem(K)) } catch {} if (!data) data = seed();
+  const subs = [], parts = p => p.split('/').filter(Boolean), clone = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
+  const save = () => { try { localStorage.setItem(K, JSON.stringify(data)) } catch {} };
+  const get = p => parts(p).reduce((o, k) => o == null ? o : o[k], data);
+  const notify = () => subs.forEach(s => s.cb(clone(get(s.p))));
+  const set = (p, v) => {
+    const a = parts(p); let o = data;
+    a.slice(0, -1).forEach(k => { if (o[k] === null || typeof o[k] !== 'object') o[k] = {}; o = o[k] });
+    if (v === null || v === undefined) delete o[a[a.length - 1]]; else o[a[a.length - 1]] = clone(v);
+    save(); notify(); return Promise.resolve();
+  };
+  return {
+    watch: (p, cb) => { const s = {p, cb}; subs.push(s); setTimeout(() => cb(clone(get(p))), 0); return () => subs.splice(subs.indexOf(s), 1) },
+    get: p => Promise.resolve(clone(get(p))),
+    set,
+    update: (p, v) => Promise.all(Object.entries(v).map(([k, x]) => set(p + '/' + k, x))),
+    remove: p => set(p, null),
+    key: () => 'k' + Math.random().toString(36).slice(2, 10)
+  };
+}
+
+/* ---------- State & render ---------- */
+let DB = null, cur = 'dash', unsubs = [], demo = false, jbDirty = false, modEdit = null, modIcon = '', uq = '', ur = 'all', fbf = 'all', eT;
+const S = {users:{}, mods:{}, codes:{}, reports:{}, jb:null};
+const TABS = [['dash','Ringkasan'], ['users','Pengguna'], ['jb','Teks Jailbreak'], ['mods','Mod APK'], ['codes','Kode Redeem'], ['fb','Saran & Report']];
+const view = () => $('#view');
+const BOLT = '<svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>';
+
+const R = {}, F = {};
+
+R.dash = () => {
+  const us = toList(S.users), d0 = new Date().setHours(0, 0, 0, 0), cnt = r => us.filter(u => effRole(u) === r).length;
+  const free = toList(S.codes).filter(c => !c.usedBy).length;
+  const st = [[us.length, 'Total pengguna'], [us.filter(u => u.createdAt >= d0).length, 'Daftar hari ini'], [cnt('free'), 'Free'], [cnt('premium'), 'Premium'], [cnt('vip'), 'VIP'],
+              [toList(S.mods).length, 'Mod APK'], [free, 'Kode belum dipakai'], [toList(S.reports).length, 'Saran & report']];
+  view().innerHTML = `<div class="hero"><div class="hi">${BOLT}</div><div><h2>Panel Admin</h2><p>Kelola pengguna, kode, dan konten SNF Tools.</p></div></div>
+    <div class="stats">` + st.map(([n, l]) => `<div class="stat"><b>${n}</b><small>${l}</small></div>`).join('') + '</div>';
+};
+
+/* Pengguna */
+R.users = () => {
+  view().innerHTML = `<h2>Pengguna</h2><p class="mut" style="margin:0" id="ucount"></p>
+    <div class="row"><input id="uq" placeholder="Cari username atau email" value="${esc(uq)}" autocomplete="off">
+    <select id="ur" class="fix" style="width:auto"><option value="all">Semua role</option>${ROLES.map(r => `<option value="${r[0]}" ${ur === r[0] ? 'selected' : ''}>${r[1]}</option>`).join('')}</select></div>
+    <div id="ulist"></div>`;
+  $('#uq').oninput = e => { uq = e.target.value; F.users() };
+  $('#ur').onchange = e => { ur = e.target.value; F.users() };
+  F.users();
+};
+F.users = () => {
+  const box = $('#ulist'); if (!box) return;
+  const q = uq.toLowerCase().trim(), all = toList(S.users).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const l = all.filter(u => (ur === 'all' || effRole(u) === ur) && ((u.username || '') + ' ' + (u.email || '')).toLowerCase().includes(q));
+  $('#ucount').textContent = l.length + ' dari ' + all.length + ' pengguna';
+  box.innerHTML = l.length ? l.map(u => `<div class="item"><div class="top"><div><div class="nm">${esc(u.username || '(tanpa nama)')}</div>
+      ${u.email ? `<small>${esc(u.email)}</small>` : ''}<small>Daftar: ${esc(fmt(u.createdAt))}${u.via ? ' · ' + (u.via === 'google' ? 'Google' : 'Username') : ''}</small>
+      ${u.roleExpires ? `<small>${u.roleExpires < Date.now() ? 'Sudah kedaluwarsa ' : 'Berlaku sampai '}${esc(fmt(u.roleExpires))}</small>` : (effRole(u) !== 'free' ? '<small>Permanen</small>' : '')}</div>
+      <span class="badge ${esc(effRole(u))}">${esc(roleName(effRole(u)))}</span></div>
+      <div class="acts"><select data-plan="${esc(u.id)}"><option value="" selected disabled>Atur role…</option>${PLANS.map(p => `<option value="${p[0]}">${p[1]}</option>`).join('')}</select>
+      <button class="btn sm danger" data-deluser="${esc(u.id)}">Hapus data</button></div></div>`).join('') : '<div class="empty">Tidak ada pengguna</div>';
+};
+
+/* Teks Jailbreak */
+const jbNorm = () => {
+  const j = S.jb || {}, it = Array.isArray(j.items) ? j.items : Object.values(j.items || {});
+  return {title: j.title ?? 'Teks Jailbreak', desc: j.desc ?? 'Kumpulan preset teks & prompt per model AI', note: j.note ?? '', items: it.filter(Boolean)};
+};
+const jRow = (n = '', u = '') => `<div class="jrow"><input class="jn" placeholder="Nama (mis. Claude)" value="${esc(n)}"><input class="ju" placeholder="https://link" value="${esc(u)}"><button class="btn sm danger" data-jdel>Hapus</button></div>`;
+R.jb = () => {
+  const j = jbNorm(); jbDirty = false;
+  view().innerHTML = `<h2>Teks Jailbreak</h2><p class="mut" style="margin:0">Atur tulisan dan daftar link di menu ini. Hanya terlihat oleh VIP di aplikasi.</p>
+    <div class="card" style="margin-top:12px">
+      <label class="l" style="margin-top:0">Judul menu</label><input id="jt" value="${esc(j.title)}">
+      <label class="l">Deskripsi (tampil di bawah judul)</label><input id="jd" value="${esc(j.desc)}">
+      <label class="l">Catatan / teks tambahan</label><textarea id="jn" placeholder="Tulisan bebas yang ingin ditampilkan">${esc(j.note)}</textarea>
+      <label class="l">Daftar link</label><div id="jrows">${j.items.map(i => jRow(i.name, i.url)).join('')}</div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="jadd" style="flex:none">+ Tambah link</button><button class="btn pri" id="jsave" style="flex:none">Simpan</button></div>
+    </div>`;
+  const dirty = () => { jbDirty = true };
+  view().oninput = e => { if (e.target.closest('#jt,#jd,#jn,#jrows')) dirty() };
+  $('#jadd').onclick = () => { $('#jrows').insertAdjacentHTML('beforeend', jRow()); dirty() };
+  $('#jrows').onclick = e => { const b = e.target.closest('[data-jdel]'); if (b) { b.closest('.jrow').remove(); dirty() } };
+  $('#jsave').onclick = async () => {
+    const items = []; let bad = '';
+    document.querySelectorAll('#jrows .jrow').forEach(r => {
+      const name = r.querySelector('.jn').value.trim(), url = r.querySelector('.ju').value.trim();
+      if (!name && !url) return; if (!name) bad = 'Isi nama untuk setiap link'; else if (!okUrl(url)) bad = 'Link "' + name + '" harus diawali http:// atau https://';
+      items.push({name, url});
+    });
+    if (bad) return toast(bad);
+    const title = $('#jt').value.trim();
+    if (!title) return toast('Judul tidak boleh kosong');
+    try { await DB.set('config/jailbreak', {title, desc: $('#jd').value.trim(), note: $('#jn').value.trim(), items}); jbDirty = false; toast('Tersimpan') } catch (e) { toast('Gagal menyimpan') }
+  };
+};
+
+/* Mod APK */
+R.mods = () => {
+  modEdit = null; modIcon = '';
+  view().innerHTML = `<h2>Mod APK</h2><p class="mut" style="margin:0">Daftar aplikasi di menu Mod APK (Premium dan VIP). Hanya tambahkan aplikasi yang memang boleh kamu bagikan.</p>
+    <div class="card" style="margin-top:12px"><h3 id="mft">Tambah aplikasi</h3>
+      <label class="l">Ikon aplikasi (opsional)</label>
+      <div class="icrow"><div class="icprev" id="mip"></div><button class="btn sm" id="mipick" type="button">Pilih gambar</button><button class="btn sm danger" id="mirm" type="button" hidden>Hapus</button><input type="file" id="mif" accept="image/*" hidden></div>
+      <label class="l">Nama aplikasi</label><input id="mn" maxlength="60">
+      <div class="row"><div><label class="l">Versi</label><input id="mv" maxlength="20"></div><div style="flex:2"><label class="l">Link unduhan</label><input id="mu" placeholder="https://" autocapitalize="none"></div></div>
+      <label class="l">Catatan (opsional)</label><input id="mc" maxlength="140">
+      <div class="row" style="margin-top:14px"><button class="btn pri" id="msave" style="flex:none">Tambah</button><button class="btn" id="mcancel" style="flex:none" hidden>Batal</button><button class="btn" id="mexp" style="flex:none">Salin kode MODS</button></div>
+    </div><div id="mlist"></div>`;
+  $('#msave').onclick = async () => {
+    const name = $('#mn').value.trim(), url = $('#mu').value.trim();
+    if (!name) return toast('Isi nama aplikasi'); if (!okUrl(url)) return toast('Link harus diawali http:// atau https://');
+    const o = {name, version: $('#mv').value.trim(), url, note: $('#mc').value.trim()};
+    if (modIcon) o.icon = modIcon; else if (modEdit) o.icon = null;
+    try {
+      if (modEdit) { await DB.update('config/mods/' + modEdit, o); toast('Perubahan disimpan') }
+      else { o.addedAt = Date.now(); await DB.set('config/mods/' + DB.key('config/mods'), o); toast('Ditambahkan') }
+      resetMod();
+    } catch (e) { toast('Gagal menyimpan') }
+  };
+  $('#mcancel').onclick = resetMod;
+  $('#mipick').onclick = () => $('#mif').click();
+  $('#mirm').onclick = () => setIcon('');
+  $('#mif').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (!f.type.startsWith('image/')) return toast('Pilih file gambar');
+    if (f.size > 8 * 1048576) return toast('Ukuran gambar maksimal 8 MB');
+    try { setIcon(await iconFrom(f)) } catch { toast('Gagal memuat gambar') }
+  };
+  setIcon('');
+  $('#mexp').onclick = () => copy('const MODS=' + JSON.stringify(toList(S.mods).sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0)).map(m => [m.name, m.version || '', m.url, m.note || '']), null, 1) + ';');
+  F.mods();
+};
+async function iconFrom(file) {
+  const bmp = await createImageBitmap(file), n = Math.min(bmp.width, bmp.height), c = document.createElement('canvas');
+  c.width = c.height = 128;
+  c.getContext('2d').drawImage(bmp, (bmp.width - n) / 2, (bmp.height - n) / 2, n, n, 0, 0, 128, 128);
+  let d = c.toDataURL('image/webp', .86);
+  if (!d.startsWith('data:image/webp')) d = c.toDataURL('image/png');
+  return d;
+}
+function setIcon(v) {
+  modIcon = v || '';
+  const p = $('#mip'); if (p) p.innerHTML = modIcon ? `<img src="${esc(modIcon)}" alt="Ikon">` : '<span>Ikon</span>';
+  const r = $('#mirm'); if (r) r.hidden = !modIcon;
+  const b = $('#mipick'); if (b) b.textContent = modIcon ? 'Ganti gambar' : 'Pilih gambar';
+}
+const mic = m => (m.icon && /^(data:image\/|https:\/\/)/.test(m.icon)) ? `<img class="mic" src="${esc(m.icon)}" alt="">` : `<span class="mic">${esc((m.name || '?').trim().charAt(0).toUpperCase())}</span>`;
+function resetMod() { modEdit = null; setIcon(''); ['mn','mv','mu','mc'].forEach(i => { const e = $('#' + i); if (e) e.value = '' }); const a = $('#msave'); if (a) { a.textContent = 'Tambah'; $('#mft').textContent = 'Tambah aplikasi'; $('#mcancel').hidden = true } }
+F.mods = () => {
+  const box = $('#mlist'); if (!box) return;
+  const l = toList(S.mods).sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+  box.innerHTML = l.length ? l.map(m => `<div class="item"><div class="top"><div class="mhd">${mic(m)}<div style="min-width:0"><div class="nm">${esc(m.name)}${m.version ? ' · ' + esc(m.version) : ''}</div>
+      ${m.note ? `<small>${esc(m.note)}</small>` : ''}<small>${okUrl(m.url) ? `<a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--pr)">${esc(m.url)}</a>` : esc(m.url || '')}</small>
+      <small>Ditambahkan ${esc(fmt(m.addedAt))}</small></div></div></div>
+      <div class="acts"><button class="btn sm" data-medit="${esc(m.id)}">Edit</button><button class="btn sm danger" data-mdel="${esc(m.id)}">Hapus</button></div></div>`).join('') : '<div class="empty">Belum ada aplikasi</div>';
+};
+
+/* Kode Redeem */
+const CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const rnd = n => { const a = new Uint32Array(n); crypto.getRandomValues(a); return [...a].map(x => CH[x % CH.length]).join('') };
+R.codes = () => {
+  view().innerHTML = `<h2>Kode Redeem</h2><p class="mut" style="margin:0">Buat kode untuk membuka Premium atau VIP.</p>
+    <div class="card" style="margin-top:12px"><div class="row">
+      <div><label class="l" style="margin-top:0">Role</label><select id="cr"><option value="premium">Premium</option><option value="vip">VIP</option></select></div>
+      <div><label class="l" style="margin-top:0">Jumlah</label><input id="cn" type="number" min="1" max="50" value="5"></div>
+      <div><label class="l" style="margin-top:0">Durasi (hari, maks 365)</label><input id="cd" type="number" min="1" max="365" value="30"></div></div>
+      <label class="l">Kode manual (opsional, kosongkan untuk acak)</label><input id="cm" placeholder="mis. PROMO-2026" autocapitalize="characters">
+      <div class="row" style="margin-top:14px"><button class="btn pri" id="cgo" style="flex:none">Buat kode</button></div></div>
+    <div class="row" style="margin-top:14px"><button class="btn sm" id="cxv" style="flex:none">Salin array VIP</button><button class="btn sm" id="cxp" style="flex:none">Salin array Premium</button></div>
+    <div id="clist"></div>`;
+  $('#cgo').onclick = async () => {
+    const role = $('#cr').value, pre = role === 'vip' ? 'VIP-' : 'PRM-', man = $('#cm').value.trim().toUpperCase();
+    const days = parseInt($('#cd').value);
+    if (!days || days < 1 || days > 365) return toast('Durasi harus 1-365 hari');
+    try {
+      if (man) {
+        if (!/^[A-Z0-9-]{4,24}$/.test(man)) return toast('Kode manual: 4-24 huruf/angka/tanda minus');
+        if (S.codes[man]) return toast('Kode sudah ada');
+        await DB.set('codes/' + man, {role, days, createdAt: Date.now(), usedBy: ''});
+      } else {
+        const n = Math.min(50, Math.max(1, parseInt($('#cn').value) || 1));
+        for (let i = 0; i < n; i++) { let c; do { c = pre + rnd(6) } while (S.codes[c]); S.codes[c] = {}; await DB.set('codes/' + c, {role, days, createdAt: Date.now(), usedBy: ''}) }
+      }
+      $('#cm').value = ''; toast('Kode dibuat');
+    } catch (e) { toast('Gagal membuat kode') }
+  };
+  const arr = r => copy(JSON.stringify(toList(S.codes).filter(c => c.role === r && !c.usedBy).map(c => c.id)));
+  $('#cxv').onclick = () => arr('vip'); $('#cxp').onclick = () => arr('premium');
+  F.codes();
+};
+F.codes = () => {
+  const box = $('#clist'); if (!box) return;
+  const l = toList(S.codes).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  box.innerHTML = l.length ? l.map(c => `<div class="item"><div class="top"><div><div class="nm"><code>${esc(c.id)}</code></div>
+      <small>${c.days ? c.days + ' hari' : 'Permanen'} · ${c.usedBy ? 'Dipakai oleh ' + esc(c.usedBy) : 'Belum dipakai'} · dibuat ${esc(fmt(c.createdAt))}</small></div><span class="badge ${esc(c.role)}">${esc(roleName(c.role))}</span></div>
+      <div class="acts"><button class="btn sm" data-ccopy="${esc(c.id)}">Salin</button><button class="btn sm danger" data-cdel="${esc(c.id)}">Hapus</button></div></div>`).join('') : '<div class="empty">Belum ada kode</div>';
+};
+
+/* Saran & Report */
+R.fb = () => {
+  view().innerHTML = `<h2>Saran & Report</h2><div class="chips" id="fchips">${[['all','Semua'], ['Saran','Saran'], ['Report','Report']].map(c => `<button data-f="${c[0]}" class="${fbf === c[0] ? 'on' : ''}">${c[1]}</button>`).join('')}</div><div id="flist"></div>`;
+  $('#fchips').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; fbf = b.dataset.f; document.querySelectorAll('#fchips button').forEach(x => x.classList.toggle('on', x === b)); F.fb() };
+  F.fb();
+};
+F.fb = () => {
+  const box = $('#flist'); if (!box) return;
+  const l = toList(S.reports).filter(r => fbf === 'all' || String(r.type || '').startsWith(fbf)).sort((a, b) => (b.t || 0) - (a.t || 0));
+  box.innerHTML = l.length ? l.map(r => `<div class="item"><div class="top"><div><div class="nm">${esc(r.user || 'Anonim')}</div><small>${esc(fmt(r.t))}</small></div><span class="badge">${esc(r.type || '-')}</span></div>
+      <p class="pre">${esc(r.text)}</p><div class="acts"><button class="btn sm danger" data-fdel="${esc(r.id)}">Hapus</button></div></div>`).join('') : '<div class="empty">Belum ada masukan</div>';
+};
+
+/* ---------- Aksi (delegasi) ---------- */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-deluser],[data-medit],[data-mdel],[data-ccopy],[data-cdel],[data-fdel]'); if (!t || !DB) return;
+  try {
+    if (t.dataset.deluser) { const u = S.users[t.dataset.deluser]; if (confirm('Hapus data "' + (u?.username || '') + '"? Akun login-nya di Firebase Authentication tidak ikut terhapus.')) { await DB.remove('users/' + t.dataset.deluser); toast('Data dihapus') } }
+    else if (t.dataset.medit) { const m = S.mods[t.dataset.medit]; if (!m) return; modEdit = t.dataset.medit; $('#mn').value = m.name || ''; $('#mv').value = m.version || ''; $('#mu').value = m.url || ''; $('#mc').value = m.note || ''; setIcon(m.icon || ''); $('#msave').textContent = 'Simpan perubahan'; $('#mft').textContent = 'Edit aplikasi'; $('#mcancel').hidden = false; scrollTo({top: 0, behavior: 'smooth'}) }
+    else if (t.dataset.mdel) { if (confirm('Hapus aplikasi ini dari daftar?')) { await DB.remove('config/mods/' + t.dataset.mdel); if (modEdit === t.dataset.mdel) resetMod(); toast('Dihapus') } }
+    else if (t.dataset.ccopy) copy(t.dataset.ccopy);
+    else if (t.dataset.cdel) { if (confirm('Hapus kode ' + t.dataset.cdel + '?')) { await DB.remove('codes/' + t.dataset.cdel); toast('Dihapus') } }
+    else if (t.dataset.fdel) { if (confirm('Hapus pesan ini?')) { await DB.remove('reports/' + t.dataset.fdel); toast('Dihapus') } }
+  } catch (x) { toast('Aksi gagal') }
+});
+document.addEventListener('change', async e => {
+  const s = e.target.closest('[data-plan]'); if (!s || !DB || !s.value) return;
+  const id = s.dataset.plan, u = S.users[id] || {}, [role, days] = s.value.split(':');
+  let exp = null;
+  if (days) {
+    const base = (u.role === role && u.roleExpires > Date.now()) ? u.roleExpires : Date.now();
+    exp = base + (+days) * 864e5;
+  }
+  try { await DB.update('users/' + id, {role, roleExpires: exp}); toast(role === 'free' ? 'Role diubah ke Free' : 'Role ' + roleName(role) + (exp ? ' aktif sampai ' + fmt(exp) : ' permanen')) }
+  catch { toast('Gagal mengubah role') }
+  s.value = '';
+});
+
+/* ---------- Mulai & login ---------- */
+function moveInd(anim) {
+  const ind = $('#ind'), b = document.querySelector('#tabs button.on'); if (!ind || !b || !b.offsetWidth) return;
+  ind.classList.toggle('nt', !anim);
+  ind.style.width = b.offsetWidth + 'px'; ind.style.height = b.offsetHeight + 'px';
+  ind.style.transform = 'translateX(' + b.offsetLeft + 'px)';
+  if (anim) { const t = $('#tabs'); t.scrollTo({left: b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2, behavior: 'smooth'}) }
+}
+addEventListener('resize', () => moveInd(false));
+function enter() {
+  const v = view(); v.classList.remove('anim');
+  v.querySelectorAll('.item,.stat,.card,.empty,.hero').forEach((e, i) => e.style.setProperty('--i', Math.min(i, 14)));
+  void v.offsetWidth; v.classList.add('anim'); clearTimeout(eT); eT = setTimeout(() => v.classList.remove('anim'), 1200);
+}
+function setTab(t, first) {
+  cur = t; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  R[t](); scrollTo(0, 0); moveInd(!first); enter();
+}
+function refresh(k) {
+  if (cur === 'dash') return R.dash();
+  if (k === 'jb') { if (cur === 'jb' && !jbDirty) R.jb(); return }
+  if (cur === k && F[k]) F[k]();
+}
+function start() {
+  $('#login').hidden = true; $('#app').hidden = false; $('#mode').textContent = demo ? 'Mode demo · data lokal' : 'Terhubung ke Firebase';
+  $('#tabs').innerHTML = TABS.map(t => `<button data-t="${t[0]}">${t[1]}</button>`).join('') + '<span class="ind nt" id="ind"></span>';
+  $('#tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b && b.dataset.t !== cur) setTab(b.dataset.t) };
+  const w = (p, k, key) => unsubs.push(DB.watch(p, v => { S[key] = v || (key === 'jb' ? null : {}); refresh(key) }));
+  w('users', 'users', 'users'); w('config/mods', 'mods', 'mods'); w('codes', 'codes', 'codes'); w('reports', 'reports', 'reports'); w('config/jailbreak', 'jb', 'jb');
+  setTab('dash', true);
+}
+function stop() { unsubs.forEach(u => u()); unsubs = []; DB = null; $('#app').hidden = true; $('#login').hidden = false; $('#lp').value = '' }
+
+if (ADMIN_EMAIL || !FIREBASE_CONFIG) $('#le').hidden = true;
+if (!FIREBASE_CONFIG) {
+  /* Mode demo: gerbang password (hanya pengaman tampilan, bukan keamanan sungguhan) */
+  $('#lsub').textContent = 'Masukkan password admin';
+  $('#lp').placeholder = 'Password admin';
+  $('#lgo').onclick = async () => {
+    $('#lerr').textContent = '';
+    try {
+      if (await sha256($('#lp').value) !== PW_HASH) { $('#lerr').textContent = 'Password salah'; return }
+    } catch { $('#lerr').textContent = 'Buka lewat https atau localhost'; return }
+    demo = true; DB = demoDB(); start();
+  };
+  $('#lp').onkeydown = e => e.key === 'Enter' && $('#lgo').click();
+  $('#lout').onclick = () => { stop() };
+} else {
+  const add = u => new Promise((ok, no) => { const e = document.createElement('script'); e.src = u; e.onload = ok; e.onerror = () => no(); document.head.appendChild(e) });
+  const b = 'https://www.gstatic.com/firebasejs/' + FB_VER + '/';
+  const err = t => { $('#lerr').textContent = t };
+  const msg = c => ({'auth/invalid-credential':'Email atau password salah','auth/wrong-password':'Email atau password salah','auth/user-not-found':'Email atau password salah','auth/invalid-email':'Format email tidak valid','auth/too-many-requests':'Terlalu banyak percobaan, coba lagi nanti','auth/network-request-failed':'Tidak ada koneksi internet'}[c] || 'Gagal masuk, coba lagi');
+  Promise.all([add(b + 'firebase-app-compat.js')]).then(() => Promise.all([add(b + 'firebase-auth-compat.js'), add(b + 'firebase-database-compat.js')])).then(() => {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const auth = firebase.auth();
+    auth.onAuthStateChanged(async u => {
+      if (!u) { if (DB) stop(); return }
+      let ok = false; try { ok = (await firebase.database().ref('admins/' + u.uid).once('value')).val() === true } catch {}
+      if (!ok) { err('Akun ini bukan admin (UID: ' + u.uid + ')'); auth.signOut(); return }
+      err(''); DB = fbDB(); start();
+    });
+    $('#lgo').onclick = () => { err(''); const em = ADMIN_EMAIL || $('#le').value.trim(), pw = $('#lp').value; if (!em || !pw) return err(ADMIN_EMAIL ? 'Isi password' : 'Isi email dan password'); auth.signInWithEmailAndPassword(em, pw).catch(x => err(msg(x.code))) };
+    $('#lp').onkeydown = e => e.key === 'Enter' && $('#lgo').click();
+    $('#lout').onclick = () => auth.signOut();
+  }).catch(() => { $('#lerr').textContent = 'Gagal memuat Firebase, cek koneksi internet' });
+}
+</script>
+</body>
+</html>
